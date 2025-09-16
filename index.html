@@ -11,6 +11,15 @@ h2 { margin-top: 20px; color: #34495e; }
 
 textarea, input { border: 1px solid #ccc; border-radius: 6px; padding: 8px; margin: 4px 0; font-size: 14px; box-sizing: border-box; }
 
+/* Ubah ini */
+#anggota { 
+  resize: none; 
+  height: 400px; /* sebelumnya 200px, sekarang lebih besar */
+  overflow-y: auto; 
+  padding: 10px;
+  font-size: 14px;
+}
+
 .card {
   background: #fff; padding: 20px; border-radius: 10px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 20px;
@@ -33,10 +42,8 @@ table th { background: #3498db; color: white; }
 
 .warning-box { background-color: #fce4e4; border: 1px solid #e74c3c; padding: 10px; border-radius: 6px; color: #c0392b; margin-top: 10px; }
 
-.total-anggota { margin-top: 6px; font-weight: bold; }
-
 @media (max-width: 600px) { 
-  .task-row input { min-width: 0; } 
+  .task-row input { min-width: 0; }
   .btn { width: 100%; margin: 5px 0; } 
   table, th, td { font-size: 12px; } 
 }
@@ -47,8 +54,9 @@ table th { background: #3498db; color: white; }
 <h1>📋 Jadwal Gotong Royong</h1>
 
 <div class="card">
-<h2>Input Anggota <span class="total-anggota" id="totalAnggota">(0)</span></h2>
-<textarea id="anggota" placeholder="Satu nama per baris..." oninput="updateTotalAnggota()"></textarea>
+<h2>Input Anggota</h2>
+<textarea id="anggota" placeholder="Satu nama per baris..."></textarea>
+<div>Total anggota: <span id="totalAnggota">0</span></div>
 </div>
 
 <div class="card">
@@ -77,9 +85,11 @@ let lastAssignments={};
 let historyData=JSON.parse(localStorage.getItem("historyData")||"[]");
 
 function updateTotalAnggota(){
-  let anggota = document.getElementById("anggota").value.trim().split("\n").filter(a=>a!=="");
-  document.getElementById("totalAnggota").innerText = `(${anggota.length})`;
+  let count = document.getElementById("anggota").value.trim().split("\n").filter(a=>a.trim()!=="").length;
+  document.getElementById("totalAnggota").innerText = count;
 }
+
+document.getElementById("anggota").addEventListener("input", updateTotalAnggota);
 
 function addTugas(nama="", jumlah=""){
   let div=document.createElement("div");
@@ -91,16 +101,14 @@ function addTugas(nama="", jumlah=""){
 }
 
 function generate(){
-  let anggota=document.getElementById("anggota").value.trim().split("\n").filter(a=>a!=="");
+  let anggota=document.getElementById("anggota").value.trim().split("\n").filter(a=>a.trim()!=="");
   if(anggota.length===0){alert("Masukkan minimal 1 anggota!"); return;}
 
   let tugasEls=document.querySelectorAll(".tugas");
   let jumlahEls=document.querySelectorAll(".jumlah");
 
   let tugas=[];
-  tugasEls.forEach((t,i)=>{
-    if(t.value.trim()!=="") tugas.push({nama:t.value.trim(), jumlah:parseInt(jumlahEls[i].value)||1, anggota:[]});
-  });
+  tugasEls.forEach((t,i)=>{if(t.value.trim()!=="") tugas.push({nama:t.value.trim(), jumlah:parseInt(jumlahEls[i].value)||1, anggota:[]});});
   if(tugas.length===0){alert("Masukkan minimal 1 tugas!"); return;}
 
   let shuffled=[...anggota].sort(()=>Math.random()-0.5);
@@ -136,6 +144,7 @@ function generate(){
   tugas.forEach(t=>t.anggota.forEach(a=>lastAssignments[a]=t.nama));
   localStorage.setItem("lastAssignments", JSON.stringify(lastAssignments));
 
+  updateTotalAnggota();
   tampilkanRiwayat();
 }
 
@@ -204,7 +213,7 @@ window.onload=function(){
   let tugasData=JSON.parse(localStorage.getItem("tugas")||"[]");
   lastAssignments=JSON.parse(localStorage.getItem("lastAssignments")||"{}");
   if(anggota) document.getElementById("anggota").value=anggota;
-  if(tugasData.length>0){ tugasData.forEach(t=>addTugas(t.nama,t.jumlah)); } else { addTugas(); }
+  if(tugasData.length>0){ tugasData.forEach(t=>addTugas(t.nama,t.jumlah)); }else{ addTugas(); }
   updateTotalAnggota();
   tampilkanRiwayat();
 };
