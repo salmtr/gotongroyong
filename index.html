@@ -1,286 +1,197 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>📋 Jadwal Gotong Royong</title>
-  <style>
-    body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 20px; background: #f4f6f9; color: #333; }
-    h1 { text-align: center; margin-bottom: 20px; color: #2c3e50; }
-    h2 { margin-top: 20px; color: #34495e; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📋 Jadwal Gotong Royong</title>
+<style>
+body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 20px; background: #f4f6f9; color: #333; }
+h1 { text-align: center; margin-bottom: 20px; color: #2c3e50; }
+h2 { margin-top: 20px; color: #34495e; }
 
-    textarea, input { 
-      border: 1px solid #ccc; 
-      border-radius: 6px; 
-      padding: 8px; 
-      margin: 4px 0; 
-      width: 100%; 
-      font-size: 14px;
-      box-sizing: border-box;
-    }
+textarea, input { border: 1px solid #ccc; border-radius: 6px; padding: 8px; margin: 4px 0; font-size: 14px; box-sizing: border-box; }
 
-    .card {
-      background: #fff;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-      margin-bottom: 20px;
-    }
+.card {
+  background: #fff; padding: 20px; border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 20px;
+}
 
-    table { 
-      border-collapse: collapse; 
-      width: 100%; 
-      margin-top: 15px; 
-      background: #fff; 
-      border-radius: 8px; 
-      overflow: hidden;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-    }
+table { border-collapse: collapse; width: 100%; margin-top: 15px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+table th, table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+table th { background: #3498db; color: white; }
 
-    table th, table td { 
-      border: 1px solid #ddd; 
-      padding: 10px; 
-      text-align: left; 
-    }
+.task-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: nowrap; }
+.task-row input { flex: 1 1 auto; min-width: 0; }
+.delete-btn { flex: 0 0 auto; background: #e74c3c; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.delete-btn:hover { background: #c0392b; }
 
-    table th { background: #3498db; color: white; }
+.btn { padding: 10px 14px; margin: 5px 5px 5px 0; cursor: pointer; border: none; border-radius: 6px; font-size: 14px; }
+.btn-primary { background: #3498db; color: white; } .btn-primary:hover { background: #2980b9; }
+.btn-success { background: #2ecc71; color: white; } .btn-success:hover { background: #27ae60; }
+.btn-warning { background: #f39c12; color: white; } .btn-warning:hover { background: #d68910; }
+.btn-danger { background: #e74c3c; color: white; } .btn-danger:hover { background: #c0392b; }
 
-    .task-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
-    .task-row input { flex: 1; }
-    .delete-btn { 
-      background: #e74c3c; 
-      color: #fff; 
-      border: none; 
-      padding: 6px 10px; 
-      border-radius: 6px; 
-      cursor: pointer; 
-      font-size: 14px;
-    }
-    .delete-btn:hover { background: #c0392b; }
+.warning-box { background-color: #fce4e4; border: 1px solid #e74c3c; padding: 10px; border-radius: 6px; color: #c0392b; margin-top: 10px; }
 
-    .btn { 
-      padding: 10px 14px; 
-      margin: 5px 5px 5px 0; 
-      cursor: pointer; 
-      border: none; 
-      border-radius: 6px; 
-      font-size: 14px; 
-    }
-
-    .btn-primary { background: #3498db; color: white; }
-    .btn-primary:hover { background: #2980b9; }
-
-    .btn-success { background: #2ecc71; color: white; }
-    .btn-success:hover { background: #27ae60; }
-
-    .btn-warning { background: #f39c12; color: white; }
-    .btn-warning:hover { background: #d68910; }
-
-    .btn-danger { background: #e74c3c; color: white; }
-    .btn-danger:hover { background: #c0392b; }
-
-    .warning-box {
-      background-color: #fce4e4;
-      border: 1px solid #e74c3c;
-      padding: 10px;
-      border-radius: 6px;
-      color: #c0392b;
-      margin-top: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .task-row { flex-direction: column; }
-      .task-row input { width: 100%; }
-      .btn { width: 100%; margin: 5px 0; }
-      table, th, td { font-size: 12px; }
-    }
-  </style>
+@media (max-width: 600px) { .task-row input { min-width: 0; } .btn { width: 100%; margin: 5px 0; } table, th, td { font-size: 12px; } }
+</style>
 </head>
 <body>
-  <h1>📋 Jadwal Gotong Royong</h1>
 
-  <div class="card">
-    <h2>Input Anggota</h2>
-    <textarea id="anggota" placeholder="Satu nama per baris..."></textarea>
-  </div>
+<h1>📋 Jadwal Gotong Royong</h1>
 
-  <div class="card">
-    <h2>Input Tugas</h2>
-    <div id="tugasContainer"></div>
-    <button class="btn btn-primary" onclick="addTugas()">+ Tambah Tugas</button>
-    <button class="btn btn-warning" onclick="saveData()">💾 Simpan Data</button>
-    <button class="btn btn-success" onclick="generate()">✅ Generate Jadwal</button>
-  </div>
+<div class="card">
+<h2>Input Anggota</h2>
+<textarea id="anggota" placeholder="Satu nama per baris..."></textarea>
+</div>
 
-  <div class="card">
-    <h2>Hasil</h2>
-    <div id="hasil"></div>
-    <div id="warningBox"></div>
-    <button class="btn btn-primary" onclick="copyClipboard()">📋 Salin ke Clipboard</button>
-  </div>
+<div class="card">
+<h2>Input Tugas</h2>
+<div id="tugasContainer"></div>
+<button class="btn btn-primary" onclick="addTugas()">+ Tambah Tugas</button>
+<button class="btn btn-warning" onclick="saveData()">💾 Simpan Data</button>
+<button class="btn btn-success" onclick="generate()">✅ Generate Jadwal</button>
+</div>
 
-  <div class="card">
-    <h2>Riwayat Mingguan</h2>
-    <div id="riwayat"></div>
-    <button class="btn btn-danger" onclick="clearRiwayat()">🗑️ Hapus Semua Riwayat</button>
-  </div>
+<div class="card">
+<h2>Hasil</h2>
+<div id="hasil"></div>
+<div id="warningBox"></div>
+<button class="btn btn-primary" onclick="copyClipboard()">📋 Salin ke Clipboard</button>
+</div>
+
+<div class="card">
+<h2>Riwayat Mingguan</h2>
+<div id="riwayat"></div>
+<button class="btn btn-danger" onclick="clearRiwayat()">🗑️ Hapus Semua Riwayat</button>
+</div>
 
 <script>
-let lastAssignments = {}; 
-let historyData = JSON.parse(localStorage.getItem("historyData") || "[]");
+let lastAssignments={};
+let historyData=JSON.parse(localStorage.getItem("historyData")||"[]");
 
-// Tambah input tugas
 function addTugas(nama="", jumlah="") {
-  let div = document.createElement("div");
-  div.className = "task-row";
-  div.innerHTML = `
-    <input type="text" placeholder="Nama Tugas" class="tugas" value="${nama}">
-    <input type="number" placeholder="Jumlah Orang" class="jumlah" min="1" value="${jumlah}">
-    <button class="delete-btn" onclick="this.parentElement.remove()">❌</button>
-  `;
+  let div=document.createElement("div");
+  div.className="task-row";
+  div.innerHTML=`<input type="text" placeholder="Nama Tugas" class="tugas" value="${nama}">
+  <input type="number" placeholder="Jumlah Orang" class="jumlah" min="1" value="${jumlah}">
+  <button class="delete-btn" onclick="this.parentElement.remove()">✖️</button>`;
   document.getElementById("tugasContainer").appendChild(div);
 }
 
-// Generate jadwal
-function generate() {
-  let anggota = document.getElementById("anggota").value.trim().split("\n").filter(a => a.trim() !== "");
-  if (anggota.length === 0) { alert("Masukkan minimal 1 anggota!"); return; }
+function generate(){
+  let anggota=document.getElementById("anggota").value.trim().split("\n").filter(a=>a.trim()!=="");
+  if(anggota.length===0){alert("Masukkan minimal 1 anggota!"); return;}
 
-  let tugasEls = document.querySelectorAll(".tugas");
-  let jumlahEls = document.querySelectorAll(".jumlah");
+  let tugasEls=document.querySelectorAll(".tugas");
+  let jumlahEls=document.querySelectorAll(".jumlah");
 
-  let tugas = [];
-  tugasEls.forEach((t, i) => {
-    if(t.value.trim() !== "") {
-      tugas.push({ nama: t.value.trim(), jumlah: parseInt(jumlahEls[i].value) || 1, anggota: [] });
-    }
+  let tugas=[];
+  tugasEls.forEach((t,i)=>{if(t.value.trim()!=="") tugas.push({nama:t.value.trim(), jumlah:parseInt(jumlahEls[i].value)||1, anggota:[]});});
+  if(tugas.length===0){alert("Masukkan minimal 1 tugas!"); return;}
+
+  let shuffled=[...anggota].sort(()=>Math.random()-0.5);
+  let warning=[];
+
+  tugas.forEach(t=>{
+    for(let i=0;i<t.jumlah;i++){ if(shuffled.length>0) t.anggota.push(shuffled.shift()); }
+    if(t.anggota.length<t.jumlah) warning.push(t.nama);
   });
 
-  if(tugas.length === 0) { alert("Masukkan minimal 1 tugas!"); return; }
-
-  let shuffled = [...anggota].sort(() => Math.random() - 0.5);
-  let warning = [];
-
-  // Alokasikan anggota sesuai slot
-  tugas.forEach(t => {
-    for(let i=0; i<t.jumlah; i++){
-      if(shuffled.length > 0){
-        t.anggota.push(shuffled.shift());
-      }
-    }
-    if(t.anggota.length < t.jumlah) warning.push(t.nama);
-  });
-
-  // Jika masih ada anggota tersisa, alokasikan ke tugas secara acak
-  while(shuffled.length > 0){
-    let t = tugas[Math.floor(Math.random()*tugas.length)];
+  while(shuffled.length>0){
+    let t=tugas[Math.floor(Math.random()*tugas.length)];
     t.anggota.push(shuffled.shift());
   }
 
-  // Tampilkan hasil
-  let html = "<table><tr><th>Tugas</th><th>Anggota</th></tr>";
-  let jadwalPerTugas = {};
-  tugas.forEach(t => {
-    html += `<tr><td>${t.nama}</td><td>${t.anggota.join(", ")}</td></tr>`;
-    jadwalPerTugas[t.nama] = t.anggota;
+  let html="<table><tr><th>Tugas</th><th>Anggota</th></tr>";
+  let jadwalPerTugas={};
+  tugas.forEach(t=>{
+    html+=`<tr><td>${t.nama}</td><td>${t.anggota.join(", ")}</td></tr>`;
+    jadwalPerTugas[t.nama]=t.anggota;
   });
-  html += "</table>";
-  document.getElementById("hasil").innerHTML = html;
+  html+="</table>";
+  document.getElementById("hasil").innerHTML=html;
 
-  // Warning
-  let warningDiv = document.getElementById("warningBox");
-  if(warning.length>0){
-    warningDiv.innerHTML = `<div class="warning-box">⚠️ Tugas kurang anggota: ${warning.join(", ")}</div>`;
-  } else { warningDiv.innerHTML = ""; }
+  let warningDiv=document.getElementById("warningBox");
+  if(warning.length>0){warningDiv.innerHTML=`<div class="warning-box">⚠️ Tugas kurang anggota: ${warning.join(", ")}</div>`;}
+  else{warningDiv.innerHTML="";}
 
-  // Simpan riwayat
-  historyData.push({ date: new Date().toLocaleDateString(), jadwal: jadwalPerTugas });
+  historyData.push({date:new Date().toLocaleDateString(), jadwal:jadwalPerTugas});
   localStorage.setItem("historyData", JSON.stringify(historyData));
-  lastAssignments = {};
-  tugas.forEach(t => { t.anggota.forEach(a => lastAssignments[a]=t.nama); });
+
+  lastAssignments={};
+  tugas.forEach(t=>t.anggota.forEach(a=>lastAssignments[a]=t.nama));
   localStorage.setItem("lastAssignments", JSON.stringify(lastAssignments));
 
   tampilkanRiwayat();
 }
 
-// Salin ke clipboard rapi
-function copyClipboard() {
-  let hasilDiv = document.getElementById("hasil");
-  if (!hasilDiv.innerText.trim()) { alert("Belum ada hasil jadwal untuk disalin!"); return; }
-
-  let rows = hasilDiv.querySelectorAll("table tr");
-  let mingguKe = historyData.length;
-  let text = `📋 Jadwal Gotong Royong Minggu ${mingguKe}\n\n`;
-
-  for (let i = 1; i < rows.length; i++) {
-    let cols = rows[i].querySelectorAll("td");
-    if (cols.length >= 2) {
-      let anggotaList = cols[1].innerText.split(",").map(a => a.trim());
-      text += `• ${cols[0].innerText}:\n`;
-      anggotaList.forEach(a => { text += `    • ${a}\n`; });
-      text += `\n`;
+function copyClipboard(){
+  let hasilDiv=document.getElementById("hasil");
+  if(!hasilDiv.innerText.trim()){ alert("Belum ada hasil jadwal untuk disalin!"); return; }
+  let rows=hasilDiv.querySelectorAll("table tr");
+  let mingguKe=historyData.length;
+  let text=`📋 Jadwal Gotong Royong Minggu ${mingguKe}\n\n`;
+  for(let i=1;i<rows.length;i++){
+    let cols=rows[i].querySelectorAll("td");
+    if(cols.length>=2){
+      let anggotaList=cols[1].innerText.split(",").map(a=>a.trim());
+      text+=`• ${cols[0].innerText}:\n`;
+      anggotaList.forEach(a=>{text+=`    • ${a}\n`;});
+      text+="\n";
     }
   }
-
-  navigator.clipboard.writeText(text).then(() => {
-    alert("✅ Jadwal berhasil disalin ke clipboard!");
-  });
+  navigator.clipboard.writeText(text).then(()=>alert("✅ Jadwal berhasil disalin ke clipboard!"));
 }
 
-// Simpan data
-function saveData() {
-  let anggota = document.getElementById("anggota").value;
-  let tugasEls = document.querySelectorAll(".tugas");
-  let jumlahEls = document.querySelectorAll(".jumlah");
-  let tugasData = [];
-  tugasEls.forEach((t, i) => { tugasData.push({ nama: t.value, jumlah: jumlahEls[i].value }); });
-
+function saveData(){
+  let anggota=document.getElementById("anggota").value;
+  let tugasEls=document.querySelectorAll(".tugas");
+  let jumlahEls=document.querySelectorAll(".jumlah");
+  let tugasData=[];
+  tugasEls.forEach((t,i)=>tugasData.push({nama:t.value, jumlah:jumlahEls[i].value}));
   localStorage.setItem("anggota", anggota);
   localStorage.setItem("tugas", JSON.stringify(tugasData));
   alert("✅ Data tersimpan!");
 }
 
-// Riwayat
-function tampilkanRiwayat() {
-  let div = document.getElementById("riwayat");
-  div.innerHTML = "";
-  historyData.forEach((minggu, index) => {
-    let html = `<h3>Minggu ${index+1} (${minggu.date})</h3>`;
-    html += "<table><tr><th>Tugas</th><th>Anggota</th></tr>";
-    for (let t in minggu.jadwal) { html += `<tr><td>${t}</td><td>${minggu.jadwal[t].join(", ")}</td></tr>`; }
-    html += "</table>";
-    html += `<button class="btn btn-danger" onclick="hapusRiwayat(${index})">🗑️ Hapus Minggu ${index+1}</button><br><br>`;
-    div.innerHTML += html;
+function tampilkanRiwayat(){
+  let div=document.getElementById("riwayat");
+  div.innerHTML="";
+  historyData.forEach((minggu,index)=>{
+    let html=`<h3>Minggu ${index+1} (${minggu.date})</h3>`;
+    html+="<table><tr><th>Tugas</th><th>Anggota</th></tr>";
+    for(let t in minggu.jadwal){
+      html+=`<tr><td>${t}</td><td>${minggu.jadwal[t].join(", ")}</td></tr>`;
+    }
+    html+="</table>";
+    html+=`<button class="btn btn-danger" onclick="hapusRiwayat(${index})">🗑️ Hapus Minggu ${index+1}</button><br><br>`;
+    div.innerHTML+=html;
   });
 }
 
-// Hapus riwayat
-function hapusRiwayat(index) {
-  if(confirm("Yakin ingin menghapus riwayat minggu ini?")) {
+function hapusRiwayat(index){
+  if(confirm("Yakin ingin menghapus riwayat minggu ini?")){
     historyData.splice(index,1);
     localStorage.setItem("historyData", JSON.stringify(historyData));
     tampilkanRiwayat();
   }
 }
 
-function clearRiwayat() {
-  if(confirm("Yakin ingin menghapus semua riwayat?")) {
+function clearRiwayat(){
+  if(confirm("Yakin ingin menghapus semua riwayat?")){
     historyData=[];
     localStorage.removeItem("historyData");
     tampilkanRiwayat();
   }
 }
 
-// Load awal
-window.onload = function() {
-  let anggota = localStorage.getItem("anggota");
-  let tugasData = JSON.parse(localStorage.getItem("tugas") || "[]");
-  lastAssignments = JSON.parse(localStorage.getItem("lastAssignments") || "{}");
-
-  if (anggota) document.getElementById("anggota").value = anggota;
-  if (tugasData.length>0) tugasData.forEach(t => addTugas(t.nama, t.jumlah));
-  else addTugas();
-
+window.onload=function(){
+  let anggota=localStorage.getItem("anggota");
+  let tugasData=JSON.parse(localStorage.getItem("tugas")||"[]");
+  lastAssignments=JSON.parse(localStorage.getItem("lastAssignments")||"{}");
+  if(anggota) document.getElementById("anggota").value=anggota;
+  if(tugasData.length>0){ tugasData.forEach(t=>addTugas(t.nama,t.jumlah)); }else{ addTugas(); }
   tampilkanRiwayat();
 };
 </script>
