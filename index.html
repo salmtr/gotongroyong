@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Jadwal Gotong Royong</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f7fa;
+      color: #333;
+    }
+    h1 { text-align: center; color: #2c3e50; }
+    h2 { margin-top: 25px; color: #34495e; }
+    textarea, input {
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 15px;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    table th, table td {
+      border: 1px solid #eee;
+      padding: 10px;
+      text-align: left;
+    }
+    table th { background: #2c3e50; color: white; }
+    .task-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .task-row input { flex: 1; }
+    .btn {
+      padding: 8px 14px;
+      margin: 5px 5px 5px 0;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      background: #3498db;
+      color: white;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+    .btn:hover { background: #2980b9; }
+    .btn-danger { background: #e74c3c; }
+    .btn-danger:hover { background: #c0392b; }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      margin: 15px 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .warning-box {
+      background: #fff3cd;
+      border: 1px solid #ffeeba;
+      color: #856404;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📋 Jadwal Gotong Royong Damura</h1>
+
+  <div class="card">
+    <h2>Input Anggota</h2>
+    <textarea id="anggota" placeholder="Satu nama per baris..."></textarea>
+  </div>
+
+  <div class="card">
+    <h2>Input Tugas</h2>
+    <div id="tugasContainer"></div>
+    <button class="btn" onclick="addTugas()">+ Tambah Tugas</button>
+    <button class="btn" onclick="saveData()">💾 Simpan Data</button>
+    <button class="btn" onclick="generate()">✅ Generate Jadwal</button>
+  </div>
+
+  <div class="card">
+    <h2>Hasil</h2>
+    <div id="hasil"></div>
+    <div id="warningBox"></div>
+    <button class="btn" onclick="copyClipboard()">📋 Salin ke Clipboard</button>
+  </div>
+
+  <div class="card">
+    <h2>Riwayat Mingguan</h2>
+    <div id="riwayat"></div>
+    <button class="btn btn-danger" onclick="clearRiwayat()">🗑️ Hapus Semua Riwayat</button>
+  </div>
+
+<script>
+let lastAssignments = {}; 
+let historyData = JSON.parse(localStorage.getItem("historyData") || "[]");
+
+function addTugas(nama="", jumlah="") {
+  let div = document.createElement("div");
+  div.className = "task-row";
+  div.innerHTML = `
+    <input type="text" placeholder="Nama Tugas" class="tugas" value="${nama}">
+    <input type="number" placeholder="Jumlah Orang" class="jumlah" min="1" value="${jumlah}">
+    <button class="btn btn-danger" onclick="this.parentElement.remove()">✖️</button>`;
+  document.getElementById("tugasContainer").appendChild(div);
+}
+
+function generate() {
+  let anggota = document.getElementById("anggota").value.trim().split("\n").filter(a => a.trim() !== "");
+  if (anggota.length === 0) {
+    alert("Masukkan minimal 1 anggota!");
+    return;
+  }
+
+  let tugasEls = document.querySelectorAll(".tugas");
+  let jumlahEls = document.querySelectorAll(".jumlah");
+
+  let hasil = "<table><tr><th>Tugas</th><th>Anggota</th></tr>";
+  let newAssignments = {};
+  let jadwalPerTugas = {};
+  let shuffled = [...anggota].sort(() => Math.random() - 0.5);
+
+  // tahap 1: isi sesuai jumlah
+  tugasEls.forEach((t, i) => {
+    let listAnggota = [];
+    for (let j = 0; j < jumlahEls[i].value; j++) {
+      if (shuffled.length > 0) {
+        let kandidat = shuffled.shift();
+        listAnggota.push(kandidat);
+        newAssignments[kandidat] = t.value;
+      }
+    }
+    hasil += `<tr><td>${t.value || '-'}</td><td>${listAnggota.join(", ")}</td></tr>`;
+    jadwalPerTugas[t.value || "-"] = listAnggota;
+  });
+
+  // tahap 2: jika masih ada anggota tersisa → alokasikan random ke tugas
+  while (shuffled.length > 0 && tugasEls.length > 0) {
+    let kandidat = shuffled.shift();
+    let randIndex = Math.floor(Math.random() * tugasEls.length);
+    let tugasName = tugasEls[randIndex].value || "-";
+    jadwalPerTugas[tugasName].push(kandidat);
+    newAssignments[kandidat] = tugasName;
+  }
+
+  hasil += "</table>";
+  document.getElementById("hasil").innerHTML = hasil;
+
+  // tampilkan warning hanya untuk tugas yang kurang
+  let warning = "";
+  tugasEls.forEach((t, i) => {
+    let needed = parseInt(jumlahEls[i].value) || 0;
+    let got = jadwalPerTugas[t.value || "-"].length;
+    if (got < needed) {
+      warning += `<div>⚠️ Tugas <b>${t.value || "-"}</b> kekurangan <b>${needed - got}</b> orang</div>`;
+    }
+  });
+  document.getElementById("warningBox").innerHTML = warning ? `<div class="warning-box">${warning}</div>` : "";
+
+  localStorage.setItem("lastAssignments", JSON.stringify(newAssignments));
+  historyData.push({ date: new Date().toLocaleDateString(), jadwal: jadwalPerTugas });
+  localStorage.setItem("historyData", JSON.stringify(historyData));
+  lastAssignments = newAssignments;
+  tampilkanRiwayat();
+}
+
+function saveData() {
+  let anggota = document.getElementById("anggota").value;
+  let tugasEls = document.querySelectorAll(".tugas");
+  let jumlahEls = document.querySelectorAll(".jumlah");
+
+  let tugasData = [];
+  tugasEls.forEach((t, i) => {
+    tugasData.push({ nama: t.value, jumlah: jumlahEls[i].value });
+  });
+
+  localStorage.setItem("anggota", anggota);
+  localStorage.setItem("tugas", JSON.stringify(tugasData));
+  alert("✅ Data tersimpan!");
+}
+
+function tampilkanRiwayat() {
+  let div = document.getElementById("riwayat");
+  div.innerHTML = "";
+  historyData.forEach((minggu, index) => {
+    let html = `<h3>Minggu ${index+1} (${minggu.date})</h3>`;
+    html += "<table><tr><th>Tugas</th><th>Anggota</th></tr>";
+    for (let tugas in minggu.jadwal) {
+      html += `<tr><td>${tugas}</td><td>${minggu.jadwal[tugas].join(", ")}</td></tr>`;
+    }
+    html += "</table>";
+    html += `<button class="btn btn-danger" onclick="hapusRiwayat(${index})">🗑️ Hapus Minggu ${index+1}</button><br><br>`;
+    div.innerHTML += html;
+  });
+}
+
+function hapusRiwayat(index) {
+  if (confirm("Yakin ingin menghapus riwayat minggu ini?")) {
+    historyData.splice(index, 1);
+    localStorage.setItem("historyData", JSON.stringify(historyData));
+    tampilkanRiwayat();
+  }
+}
+
+function clearRiwayat() {
+  if (confirm("Yakin ingin menghapus semua riwayat?")) {
+    historyData = [];
+    localStorage.removeItem("historyData");
+    tampilkanRiwayat();
+  }
+}
+
+function copyClipboard() {
+  let hasilDiv = document.getElementById("hasil");
+  if (!hasilDiv.innerText.trim()) {
+    alert("Belum ada hasil jadwal untuk disalin!");
+    return;
+  }
+
+  let rows = hasilDiv.querySelectorAll("table tr");
+  let mingguKe = historyData.length;
+  let text = `📋 Jadwal Gotong Royong Minggu ${mingguKe}\n\n`;
+
+  for (let i = 1; i < rows.length; i++) {
+    let cols = rows[i].querySelectorAll("td");
+    if (cols.length >= 2) {
+      let anggotaList = cols[1].innerText.split(",").map(a => a.trim());
+      text += `• ${cols[0].innerText}:\n`;
+      anggotaList.forEach(a => {
+        text += `    • ${a}\n`;
+      });
+      text += `\n`;
+    }
+  }
+
+  navigator.clipboard.writeText(text).then(() => {
+    alert("✅ Jadwal berhasil disalin ke clipboard!");
+  });
+
+}
+
+window.onload = function() {
+  let anggota = localStorage.getItem("anggota");
+  let tugasData = JSON.parse(localStorage.getItem("tugas") || "[]");
+  lastAssignments = JSON.parse(localStorage.getItem("lastAssignments") || "{}");
+
+  if (anggota) document.getElementById("anggota").value = anggota;
+  if (tugasData.length > 0) {
+    tugasData.forEach(t => addTugas(t.nama, t.jumlah));
+  } else {
+    addTugas();
+  }
+  tampilkanRiwayat();
+};
+</script>
+</body>
+</html>
